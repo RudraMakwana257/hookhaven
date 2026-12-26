@@ -119,9 +119,12 @@ async def ingest_event(
         for endpoint in targets
     ]
     session.add(event)
-    session.add_all(deliveries)
 
     try:
+        # These models reference IDs without ORM relationships; flush the parent
+        # before adding children so PostgreSQL immediate FK constraints are satisfied.
+        await session.flush()
+        session.add_all(deliveries)
         await session.commit()
     except IntegrityError:
         # Lost a race: a concurrent request with the same Idempotency-Key committed first.
