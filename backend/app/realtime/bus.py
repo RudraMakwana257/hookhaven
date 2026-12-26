@@ -71,7 +71,7 @@ class EventBus:
             yield Subscription(pubsub)
         finally:
             await pubsub.unsubscribe(channel)
-            await pubsub.aclose()  # type: ignore[no-untyped-call]
+            await pubsub.aclose()
 
 
 async def publish_best_effort(
